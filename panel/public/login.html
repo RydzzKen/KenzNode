@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Login Server — KenzNode</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Apple Pure System Colors (Zero Cold Blue Tint / Obsidian Surfaces) */
+      --bg-base: #000000;
+      --bg-glass-card: rgba(16, 18, 22, 0.78);
+      --bg-glass-input: rgba(10, 12, 15, 0.75);
+      
+      --accent-blue: #0071E3;
+      --accent-blue-hover: #0077ED;
+      --accent-blue-active: #005BB5;
+      --accent-rose: #FF453A;
+      --accent-emerald: #30D158;
+
+      /* High Readability Typography */
+      --text-primary: #FFFFFF;
+      --text-secondary: #E2E8F0;
+      --text-muted: #94A3B8;
+      --text-tertiary: #64748B;
+
+      /* Neutral Specular Borders & Shadows (Zero Glow) */
+      --border-glass: rgba(255, 255, 255, 0.10);
+      --border-glass-focus: #0071E3;
+      --shadow-glass: 0 20px 48px -10px rgba(0, 0, 0, 0.85);
+
+      /* Balanced Nested Border Radii */
+      --radius-card: 24px;
+      --radius-input: 12px;
+      --radius-btn: 10px;
+      --radius-icon: 14px;
+
+      /* Emil Kowalski Spring Curves */
+      --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    input,
+    textarea,
+    [contenteditable="true"],
+    .selectable-text {
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
+    }
+
+    body {
+      background: #000000 url('/bg-nature.jpg') no-repeat center center fixed;
+      background-size: cover;
+      color: var(--text-secondary);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.50);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Glassmorphism Login Container */
+    .login-container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 340px;
+      background: rgba(16, 18, 22, 0.78);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-card);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.70);
+      padding: 26px 22px;
+      transition: transform 200ms var(--ease-out);
+    }
+
+    /* Shake Animation for Failed Login */
+    .login-container.shake {
+      animation: loginShake 400ms var(--ease-spring);
+    }
+
+    @keyframes loginShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+
+    /* Header Title */
+    .login-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .login-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    /* Form Layout (Single Column) */
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: -0.01em;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--text-tertiary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      transition: color 160ms ease;
+    }
+
+    .input-icon svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .form-input {
+      width: 100%;
+      height: 44px;
+      background: var(--bg-glass-input);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-input);
+      padding: 0 14px 0 42px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    .form-input::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .form-input:focus {
+      background: #1C1D22;
+      border-color: var(--border-glass-focus);
+      box-shadow: none;
+    }
+
+    .form-input:-webkit-autofill,
+    .form-input:-webkit-autofill:hover, 
+    .form-input:-webkit-autofill:focus {
+      -webkit-text-fill-color: var(--text-primary);
+      -webkit-box-shadow: 0 0 0 1000px #1C1D22 inset !important;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+
+    .form-input:focus + .input-icon,
+    .input-wrapper:focus-within .input-icon {
+      color: var(--accent-blue);
+    }
+
+    .password-toggle-btn {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      color: var(--text-tertiary);
+      cursor: pointer;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      transition: color 140ms ease;
+    }
+
+    .password-toggle-btn:hover {
+      color: var(--text-secondary);
+    }
+
+    .password-toggle-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    /* Alert Box */
+    .login-alert {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(255, 69, 58, 0.12);
+      border: 1px solid rgba(255, 69, 58, 0.28);
+      color: var(--accent-rose);
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    .login-alert.show {
+      display: flex;
+    }
+
+    .login-alert svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      flex-shrink: 0;
+    }
+
+    /* Submit Button (Apple / Emil Kowalski Spring) */
+    .btn-submit {
+      width: 100%;
+      height: 38px;
+      padding: 0 18px;
+      white-space: nowrap;
+      background: var(--accent-blue);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      border-radius: var(--radius-btn);
+      box-shadow: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 4px;
+      transition: background 160ms ease, transform 160ms var(--ease-spring);
+    }
+
+    .btn-submit:hover {
+      background: var(--accent-blue-hover);
+      box-shadow: none;
+    }
+
+    .btn-submit:active {
+      transform: scale(0.97);
+      background: var(--accent-blue-active);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Loading Spinner */
+    .btn-spinner {
+      display: none;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .btn-submit.loading .btn-spinner {
+      display: inline-block;
+    }
+    .btn-submit.loading .btn-text {
+      opacity: 0.8;
+    }
+
+    /* Responsive for Small Mobile */
+    @media (max-width: 480px) {
+      .login-container {
+        padding: 22px 18px;
+        border-radius: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container" id="login-container">
+    <div class="login-header">
+      <h1 class="login-title">KenzNode</h1>
+    </div>
+
+    <form class="login-form" id="login-form" onsubmit="handleLoginSubmit(event)" autocomplete="on">
+      <div class="login-alert" id="login-alert" role="alert">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        <span id="login-alert-text">Username atau password salah.</span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="login-user">Username</label>
+        <div class="input-wrapper">
+          <span class="input-icon">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          </span>
+          <input
+            id="login-user"
+            class="form-input"
+            type="text"
+            placeholder="Masukkan username"
+            autocomplete="username"
+            spellcheck="false"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="login-pass">Password</label>
+        <div class="input-wrapper">
+          <span class="input-icon">
+            <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          </span>
+          <input
+            id="login-pass"
+            class="form-input"
+            type="password"
+            placeholder="Masukkan password"
+            autocomplete="current-password"
+            spellcheck="false"
+            required
+          />
+          <button type="button" class="password-toggle-btn" id="pass-toggle-btn" onclick="togglePasswordVisibility()" aria-label="Lihat kata sandi">
+            <svg id="pass-eye-icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit" id="btn-submit">
+        <span class="btn-spinner" id="btn-spinner"></span>
+        <span class="btn-text" id="btn-text">Masuk</span>
+      </button>
+    </form>
+  </div>
+
+  <script>
+const _0x53aef9=_0x19e7;(function(_0x2e3d30,_0xa81ec2){const _0x14ae1e=_0x19e7,_0x928747=_0x2e3d30();while(!![]){try{const _0x342257=parseInt(_0x14ae1e(0x99))/0x1*(parseInt(_0x14ae1e(0xb1))/0x2)+-parseInt(_0x14ae1e(0xc0))/0x3+-parseInt(_0x14ae1e(0xb4))/0x4*(parseInt(_0x14ae1e(0x9f))/0x5)+parseInt(_0x14ae1e(0xba))/0x6+-parseInt(_0x14ae1e(0x98))/0x7*(-parseInt(_0x14ae1e(0xb5))/0x8)+parseInt(_0x14ae1e(0xbd))/0x9*(parseInt(_0x14ae1e(0x9a))/0xa)+-parseInt(_0x14ae1e(0xad))/0xb*(-parseInt(_0x14ae1e(0xc3))/0xc);if(_0x342257===_0xa81ec2)break;else _0x928747['push'](_0x928747['shift']());}catch(_0x5b537a){_0x928747['push'](_0x928747['shift']());}}}(_0x5d50,0xbc729));const userEl=document['getElementById'](_0x53aef9(0xa6)),passEl=document[_0x53aef9(0xa1)]('login-pass'),alertEl=document[_0x53aef9(0xa1)](_0x53aef9(0x92)),alertTextEl=document[_0x53aef9(0xa1)](_0x53aef9(0x9d)),submitBtn=document[_0x53aef9(0xa1)](_0x53aef9(0xbf)),btnText=document['getElementById'](_0x53aef9(0xae)),cardEl=document[_0x53aef9(0xa1)](_0x53aef9(0x96));function _0x19e7(_0x7dea9,_0x367e65){_0x7dea9=_0x7dea9-0x8e;const _0x5d50c7=_0x5d50();let _0x19e743=_0x5d50c7[_0x7dea9];if(_0x19e7['PdPkzY']===undefined){var _0x1d227c=function(_0x10a809){const _0x4e6113='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let _0x217a3d='',_0x13d663='';for(let _0x180050=0x0,_0x388c9b,_0x57f83c,_0x390068=0x0;_0x57f83c=_0x10a809['charAt'](_0x390068++);~_0x57f83c&&(_0x388c9b=_0x180050%0x4?_0x388c9b*0x40+_0x57f83c:_0x57f83c,_0x180050++%0x4)?_0x217a3d+=String['fromCharCode'](0xff&_0x388c9b>>(-0x2*_0x180050&0x6)):0x0){_0x57f83c=_0x4e6113['indexOf'](_0x57f83c);}for(let _0x31bc57=0x0,_0x545420=_0x217a3d['length'];_0x31bc57<_0x545420;_0x31bc57++){_0x13d663+='%'+('00'+_0x217a3d['charCodeAt'](_0x31bc57)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(_0x13d663);};_0x19e7['HqrGnX']=_0x1d227c,_0x19e7['knqCxj']={},_0x19e7['PdPkzY']=!![];}const _0x2087f5=_0x5d50c7[0x0];_0x19e7['uiansN']!==_0x2087f5&&(_0x19e7['knqCxj']={},_0x19e7['uiansN']=_0x2087f5);const _0x252e26=_0x19e7['knqCxj'][_0x7dea9];return _0x252e26===undefined?(_0x19e743=_0x19e7['HqrGnX'](_0x19e743),_0x19e7['knqCxj'][_0x7dea9]=_0x19e743):_0x19e743=_0x252e26,_0x19e743;}window[_0x53aef9(0xc2)](_0x53aef9(0xb2),()=>{const _0x257abd=_0x53aef9;userEl[_0x257abd(0x9b)]();});function togglePasswordVisibility(){const _0x50593a=_0x53aef9,_0x13d663=passEl['type']===_0x50593a(0xbc);passEl[_0x50593a(0xaa)]=_0x13d663?_0x50593a(0xa2):_0x50593a(0xbc);const _0x180050=document[_0x50593a(0xa1)](_0x50593a(0xb3));_0x13d663?_0x180050[_0x50593a(0xb6)]=_0x50593a(0xc1):_0x180050['innerHTML']=_0x50593a(0xa4);}function showAlert(_0x388c9b){const _0x3b2861=_0x53aef9;alertTextEl['textContent']=_0x388c9b,alertEl[_0x3b2861(0xa0)][_0x3b2861(0xb9)](_0x3b2861(0xa7)),cardEl[_0x3b2861(0xa0)][_0x3b2861(0x8f)](_0x3b2861(0xa9)),void cardEl[_0x3b2861(0x90)],cardEl[_0x3b2861(0xa0)][_0x3b2861(0xb9)](_0x3b2861(0xa9));}function hideAlert(){const _0x40dad7=_0x53aef9;alertEl[_0x40dad7(0xa0)]['remove']('show');}function _0x5d50(){const _0x54e988=['yxbWBgLJyxrPB24VANnVBG','mti0mdq3tuToDvfO','yNrUlxrLEhq','ChjLDMvUDerLzMf1Bhq','Dgv4DenVBNrLBNq','nMXlBgv4zq','re9nq29UDgvUDeXVywrLza','CgfZCY1LEwuTAwnVBG','nJm0nfDTv3jOtq','mJmYCMDqAwXX','Aw5Uzxjive1m','C3rYAw5NAwz5','ue9tva','ywrK','nde1otm4mhnsuxHxCq','sgfYyxaGAxnPihvZzxjUyw1LigrHBIbWyxnZD29Yzc4','CgfZC3DVCMq','ndaWnvLds1LQyG','ANnVBG','yNrUlxn1yM1PDa','mty0ntaYm2fMtvb6CG','phbHDgGGzd0Itte3lJK0ide3lJK0qteWlJa3ideWlJa3idaGmcaXideYidiWyY03idaTmteToc0Xms04yte4lJq1ide4lJq1idaGmcaXiduUmdyTns45ne05lJKGnc4Ynee5lJeYidKUmtiGmcaWideGmtiGngm3idaGmteGocaXmsa4yte4lJuGmtGUnsaWidaGms0YlJe2idmUmtLTltyUnZiTms4Wn2eZidmGmcaXideTnc4Ync00lJi0iJ48l3bHDgG+pgXPBMuGEde9iJeIihKXpsiXiIb4mJ0ImJmIihKYpsiYmYi+pc9SAw5LpG','ywrKrxzLBNrmAxn0zw5LCG','nJbuzurtt2y','DMfSDwu','CMvTB3zL','B2zMC2v0v2LKDgG','BwvZC2fNzq','Bg9NAw4TywXLCNq','CMvWBgfJzq','twvTDMvYAwzPA2fZAs4UlG','vxnLCM5HBwuGyxrHDsbWyxnZD29YzcbZywXHAc4','Bg9NAw4Ty29UDgfPBMvY','Bg9HzgLUzW','mte2mtaYuKfXq2Tx','mJq5mZCWthLZBvPx','mtq5mfnHwMz4Ea','zM9JDxm','zgLZywjSzwq','Bg9NAw4TywXLCNqTDgv4Da','DhjPBq','mJi4nwjLEu5sCa','y2XHC3nmAxn0','z2v0rwXLBwvUDej5swq','Dgv4Da','r2fNywWGDgvYAhvIDw5NigTLihnLCNzLCI4GugfZDgLRyw4GAMfYAw5Nyw4GywT0AwyU','phbHDgGGzd0ItteGmtjZnc04ideXltGGmteGocaXmsa4ltqGoc0Xmsa4lteXltGTmteTohOIpJWVCgf0Ad48y2LYy2XLign4psiXmIiGy3K9iJeYiIbYpsiZiJ48l2nPCMnSzt4','l2fWAs9HDxrOl2XVz2LU','Bg9NAw4TDxnLCG','C2HVDW','twfZDwS','C2HHA2u','DhLWzq','Bg9JyxrPB24'];_0x5d50=function(){return _0x54e988;};return _0x5d50();}async function handleLoginSubmit(_0x57f83c){const _0x5978ea=_0x53aef9;_0x57f83c[_0x5978ea(0xaf)](),hideAlert();const _0x390068=userEl[_0x5978ea(0x8e)][_0x5978ea(0x9e)](),_0x31bc57=passEl[_0x5978ea(0x8e)][_0x5978ea(0x9e)]();if(!_0x390068||!_0x31bc57){showAlert(_0x5978ea(0xbb));return;}submitBtn[_0x5978ea(0x9c)]=!![],submitBtn[_0x5978ea(0xa0)][_0x5978ea(0xb9)](_0x5978ea(0x97)),btnText[_0x5978ea(0xb0)]=_0x5978ea(0x94);try{const _0x545420=await fetch(_0x5978ea(0xa5),{'method':_0x5978ea(0xb8),'headers':{'Content-Type':_0x5978ea(0xac)},'body':JSON[_0x5978ea(0xb7)]({'username':_0x390068,'password':_0x31bc57})}),_0x52e786=await _0x545420[_0x5978ea(0xbe)]();if(_0x545420['ok']&&_0x52e786['ok']){window[_0x5978ea(0xab)][_0x5978ea(0x93)]('/');return;}else submitBtn[_0x5978ea(0x9c)]=![],submitBtn[_0x5978ea(0xa0)][_0x5978ea(0x8f)](_0x5978ea(0x97)),btnText[_0x5978ea(0xb0)]=_0x5978ea(0xa8),showAlert(_0x52e786[_0x5978ea(0x91)]||_0x5978ea(0x95)),passEl[_0x5978ea(0x8e)]='',passEl[_0x5978ea(0x9b)]();}catch(_0x11b981){submitBtn[_0x5978ea(0x9c)]=![],submitBtn[_0x5978ea(0xa0)][_0x5978ea(0x8f)]('loading'),btnText['textContent']=_0x5978ea(0xa8),showAlert(_0x5978ea(0xa3));}}
+</script>
+</body>
+</html>
+

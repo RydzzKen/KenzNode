@@ -1,0 +1,10 @@
+{
+  "version": "2.3.2",
+  "panelVersion": "2.3.2",
+  "apkVersion": "2.3.2",
+  "termuxVersion": "2.3.2",
+  "name": "KenzNode",
+  "author": "Kenz",
+  "repo": "https://github.com/RydzzKen/KenzNode.git",
+  "releaseDate": "2026-12-03"
+}
