@@ -130,4 +130,4 @@ Karena **Aplikasi APK** dan **Termux CLI** kini sama-sama berjalan **Native Andr
 ## Catatan Rilis & Lisensi
 
 - Riwayat pembaruan lengkap tersedia di [CHANGELOG.md](CHANGELOG.md).
-- Pengembang: **Kenz** • Lisensi **MIT**.
+- Pengembang: **Kenz** ([@RydzzKen](https://github.com/RydzzKen)) - [rydzz.my.id](https://rydzz.my.id)• Lisensi **MIT**.
